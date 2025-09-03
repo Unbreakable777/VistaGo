@@ -1,0 +1,8 @@
+.env
+classroom/
+node_modules/
+uploads/
+notDone.txt
+phase2.txt
+phase3.txt
+xyz.js
