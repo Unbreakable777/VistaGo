@@ -79,6 +79,16 @@ sessionOptions = {
 app.use(session(sessionOptions));
 app.use(flash());
 
+//? Adding success partials and failure partials : Last topic
+
+//! implementing passport : (d)
+app.use(passport.initialize());
+app.use(passport.session()); // Session should be implemented for passport.
+//? a web application needs the ability to identify users as they browse from page to page. This series of requests and responses, each assosiated with the same user, is known as a session.
+passport.use(new LocalStrategy(User.authenticate()));
+passport.serializeUser(User.serializeUser()); // store the details of the user of that session
+passport.deserializeUser(User.deserializeUser());
+
 app.use((req,res,next)=> { //flash middleware
     // res.locals.currUser = req.session.user || null; // or req.user if using Passport
     res.locals.success = req.flash("success"); // in flash.ejs success is an array thats why its may be empty but exists always.
@@ -92,16 +102,6 @@ app.use("/listings/:id/reviews", reviewRouter); //? expressrouter
 // here one problem is :id parameter is getting stopped at this app.js file, it is not going to review.js file.
 // to sovle this problem we have to use mergeParams.
 app.use("/", userRouter);
-
-//? Adding success partials and failure partials : Last topic
-
-//! implementing passport : (d)
-app.use(passport.initialize());
-app.use(passport.session()); // Session should be implemented for passport.
-//? a web application needs the ability to identify users as they browse from page to page. This series of requests and responses, each assosiated with the same user, is known as a session.
-passport.use(new LocalStrategy(User.authenticate()));
-passport.serializeUser(User.serializeUser()); // store the details of the user of that session
-passport.deserializeUser(User.deserializeUser());
 
 // todo : Creating demo user :
 app.get("/demouser", async(req,res)=> {
@@ -190,9 +190,9 @@ app.get("/demouser", async(req,res)=> {
 
 
 //!-----------------------------------------------------------------------------------------------------------------------------
-// app.all(/.*/, (req, res, next) => { // or use app.all("/*")
-//   next(new ExpressError(404, "Page not found!"));
-// });
+app.all(/.*/, (req, res, next) => { // or use app.all("/*")
+  next(new ExpressError(404, "Page not found!"));
+});
 app.use((err,req,res,next)=> {
     // res.send("something went wrong !");
     let {statusCode=500,message="something went wrong"} = err;
