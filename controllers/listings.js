@@ -1,11 +1,31 @@
 const Listing = require("../models/listing.js");
-const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding'); // For mapbox
+const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({ accessToken: mapToken });
 
 module.exports.index = async(req,res)=> {
-    const allListings = await Listing.find({});
-    res.render("listings/index.ejs", {allListings});
+    let allListings;
+    let searchQuery = '';
+    
+    // Check if there's a search query from navbar
+    if (req.query.search && req.query.search.trim() !== '') {
+        searchQuery = req.query.search.trim();
+        // Search in location, country, and title fields (case-insensitive)
+        allListings = await Listing.find({
+            $or: [
+                { location: { $regex: searchQuery, $options: 'i' } },
+                { country: { $regex: searchQuery, $options: 'i' } },
+                { title: { $regex: searchQuery, $options: 'i' } }
+            ]
+        });
+    } else {
+        // Get all listings if no search or empty search
+        allListings = await Listing.find({});
+        searchQuery = ''; // Reset search query
+    }
+    
+    // Pass searchQuery to the template so it can be used in navbar and for display
+    res.render("listings/index.ejs", { allListings, searchQuery });
 };
 
 module.exports.renderNewForm = (req,res)=> {
@@ -36,19 +56,15 @@ module.exports.createListing = async(req,res,next)=> {
     }).send()
     //console.log(response.body.features[0].geometry); // Here are the coordinates.
     //return res.send("done");   
-
-
         if(!req.body.listing) {
             throw new ExpressError(404, "Send valid data for listing !");
         }
         // let {title,description,image,price,location,country} = req.body;
        // let listing = req.body.listing;
        // console.log(listing);
-
        let url = req.file.path; //? working with cloud image link
        let filename = req.file.filename;
        const newListing = new Listing(req.body.listing);
-
        newListing.geometry = response.body.features[0].geometry; //? for storing the geometry coming from mapbox
        
     //    let res = listingSchema.validate(req.body); // using joy.
@@ -78,10 +94,8 @@ module.exports.renderEditForm = async(req,res)=> {
     }
     let originalUrl = listing.image.url; // cloudinary methods use for decreasing image quality
     originalImageUrl = originalUrl.replace("/upload/", "/upload/h_100,w_300/") // originalImageUrl.replace()
-
     // console.log("Original:", listing.image.url);
     // console.log("Transformed:", originalImageUrl);
-
     res.render("listings/edit.ejs", {listing, originalImageUrl});
 }
 

@@ -21,6 +21,8 @@ const validateListing = (req, res, next) => {
     }
 }
 
+router.get("/", wrapAsync(listingController.index));
+
 router.route("/listings").get(wrapAsync(listingController.index)).post(isLoggedin, validateListing, upload.single("listing[image]"), wrapAsync(listingController.createListing))
 
 // .post(upload.single("listing[image]"), (req,res)=> { //? Using Multer : testing

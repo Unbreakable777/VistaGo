@@ -1,27 +1,50 @@
 <% layout("/layouts/boilerplate.ejs")%>
-    <!-- <h3>All Listings</h3> -->
-    <!-- <form method="get" action="/listing/new">
-        <button>Create New Listing</button>
-    </form> -->
-
     <style>
         #filters {
             display : flex;
             flex-wrap : wrap;
             align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
         }
+        
+        /* Make icons scrollable horizontally on mobile */
+        .filters-scroll {
+            display: flex;
+            overflow-x: auto;
+            gap: 2rem;
+            flex: 1;
+            padding: 0 1rem;
+        }
+        
+        .filters-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        
         .filter {
             text-align: center;
-            margin-right: 2rem;
-            margin-top : 2rem;
             opacity : 0.7;
+            transition: opacity 0.3s ease;
+            padding: 0.5rem;
+            min-width: 60px;
+            flex-shrink: 0;
         }
         .filter:hover {
             opacity : 1;
             cursor: pointer;
         }
+        .filter.active {
+            opacity: 1;
+            border-bottom: 2px solid #ff5a5f;
+            color: #ff5a5f;
+        }
         .filter p {
             font-size: 0.8rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0;
+        }
+        .filter i {
+            font-size: 1.2rem;
         }
         .tax-info {
             display : none;
@@ -31,54 +54,133 @@
             border-radius: 1rem;
             height : 3.25rem;
             padding : 1rem;
-            margin-left: 4rem;
+            margin-left: auto;
             display: flex;
             align-items: center;
+            flex-shrink: 0;
+        }
+        
+        .listing-card {
+            transition: opacity 0.3s ease;
+            margin-bottom: 1rem;
+        }
+        
+        .listings-container {
+            min-height: 200px;
+        }
+
+        .search-results-info {
+            margin: 1rem 0;
+            padding: 0.5rem 1rem;
+            background-color: #f8f9fa;
+            border-left: 4px solid #007bff;
+            border-radius: 4px;
+        }
+
+        .clear-search-btn {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.875rem;
+            margin-left: 1rem;
+        }
+
+        .clear-search-btn:hover {
+            background-color: #5a6268;
+            color: white;
+            text-decoration: none;
+        }
+        
+        /* Mobile adjustments only */
+        @media (max-width: 768px) {
+            #filters {
+                padding: 0.5rem 0;
+                gap: 0.5rem;
+            }
+            
+            .filters-scroll {
+                gap: 1rem;
+                padding: 0 0.5rem;
+            }
+            
+            .filter {
+                min-width: 50px;
+                padding: 0.3rem;
+            }
+            
+            .filter i {
+                font-size: 1rem;
+            }
+            
+            .filter p {
+                font-size: 0.7rem;
+                margin-top: 0.3rem;
+            }
+            
+            .tax-toggle {
+                margin-left: 0;
+                margin-top: 1rem;
+                width: 100%;
+                justify-content: center;
+                height: auto;
+                padding: 0.8rem;
+            }
+            
+            .tax-toggle label {
+                font-size: 0.8rem;
+            }
         }
     </style>
 
-    <div id="filters">
-        <div class="filter">
-            <div><i class="fa-solid fa-fire-flame-curved"></i></div>
-            <p>Trending</p>
+    <!-- Search Results Info -->
+    <% if(searchQuery && searchQuery.trim() !== '') { %>
+        <div class="search-results-info">
+            <strong>Search Results for:</strong> "<%= searchQuery %>" 
+            (<%= allListings.length %> <%= allListings.length === 1 ? 'result' : 'results' %> found)
+            <a href="/listings" class="clear-search-btn">Clear Search</a>
         </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-person-booth"></i></div>
-            <p>Rooms</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-city"></i></div>
-            <p>Iconic City</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-mountain-city"></i></div>
-            <p>Mountains</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-chess-rook"></i></div>
-            <p>Castles</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-person-swimming"></i></div>
-            <p>Pools</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-tents"></i></div>
-            <p>Camping</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-snowflake"></i></div>
-            <p>Arctic</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-utensils"></i></div>
-            <p>Fooding</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-truck"></i></div>
-            <p>Travel</p>
-        </div>
+    <% } %>
 
+    <div id="filters">
+        <div class="filters-scroll">
+            <div class="filter" data-filter="all">
+                <div><i class="fa-solid fa-fire-flame-curved"></i></div>
+                <p>All</p>
+            </div>
+            <div class="filter" data-filter="Hotel">
+                <div><i class="fa-solid fa-bed"></i></div>
+                <p>Hotels</p>
+            </div>
+            <div class="filter" data-filter="Apartment">
+                <div><i class="fa-solid fa-building"></i></div>
+                <p>Apartments</p>
+            </div>
+            <div class="filter" data-filter="House">
+                <div><i class="fa-solid fa-house"></i></div>
+                <p>Houses</p>
+            </div>
+            <div class="filter" data-filter="Villa">
+                <div><i class="fa-solid fa-mountain-city"></i></div>
+                <p>Villas</p>
+            </div>
+            <div class="filter" data-filter="Resort">
+                <div><i class="fa-solid fa-person-swimming"></i></div>
+                <p>Resorts</p>
+            </div>
+            <div class="filter" data-filter="Cabin">
+                <div><i class="fa-solid fa-tents"></i></div>
+                <p>Cabins</p>
+            </div>
+            <div class="filter" data-filter="Hostel">
+                <div><i class="fa-solid fa-users"></i></div>
+                <p>Hostels</p>
+            </div>
+        </div>
+        
         <div class="tax-toggle">
             <div class="form-check-reverse form-switch">
                 <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
@@ -86,16 +188,22 @@
             </div>
         </div>
     </div>
-
-    <div class="row row-cols-lg-4 row-cols-md-3 row-cols-sm-2 mt-3">
+    
+    <div class="row row-cols-lg-4 row-cols-md-3 row-cols-sm-2 mt-3 listings-container" id="listingsContainer">
         <% for(listing of allListings) { %>
             <a href="/listing/<%=listing._id%>" class="listing-link">
-                <div class="card col listing-card" >
+                <div class="card col listing-card" 
+                     data-location-type="<%= listing.locationType %>" 
+                     data-title="<%= listing.title.toLowerCase() %>"
+                     data-location="<%= listing.location.toLowerCase() %>" 
+                     data-country="<%= listing.country.toLowerCase() %>">
                     <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_image">
                     <div class="card-img-overlay"></div>
                     <div class="card-body">
                       <p class="card-text">
                         <b><%= listing.title %></b> </br>
+                        <span class="location-type-badge"><%= listing.locationType %></span> </br>
+                        <span class="location-info"><%= listing.location %>, <%= listing.country %></span> </br>
                         &#8377; <%=listing.price.toLocaleString("en-IN")%> /night
                         <i class="tax-info">&nbsp; &nbsp; +18% GST</i>
                       </p>
@@ -104,16 +212,9 @@
             </a>
         <% } %>
     </div>
-
-
-
-    <!-- <ul>
-        <% for(listing of allListings) { %>
-            <li><a href="/listing/<%=listing._id%>"><%= listing.title %></a></li>
-        <% } %>
-    </ul> -->
-
+    
     <script>
+        // Tax switch functionality
         let taxSwitch = document.getElementById("switchCheckDefault");
         taxSwitch.addEventListener("click", ()=> {
             let taxInfo = document.getElementsByClassName("tax-info");
@@ -124,5 +225,49 @@
                     info.style.display = "none";
                 }
             }
-        })
+        });
+
+        // Property type filtering (client-side) - with reordering
+        const filters = document.querySelectorAll('.filter');
+        const listingsContainer = document.getElementById('listingsContainer');
+        const allListingCards = Array.from(document.querySelectorAll('.listing-link'));
+        let currentFilter = 'all';
+
+        function applyPropertyTypeFilter() {
+            // Clear the container
+            listingsContainer.innerHTML = '';
+            
+            // Filter and reorder listings
+            const filteredListings = allListingCards.filter(listingLink => {
+                const card = listingLink.querySelector('.listing-card');
+                const cardType = card.getAttribute('data-location-type');
+                return currentFilter === 'all' || cardType === currentFilter;
+            });
+            
+            // Append filtered listings back to container (they'll appear from the start)
+            filteredListings.forEach(listingLink => {
+                listingsContainer.appendChild(listingLink);
+            });
+            
+            // Show message if no results found
+            if (filteredListings.length === 0) {
+                const noResultsMsg = document.createElement('div');
+                noResultsMsg.className = 'col-12 text-center py-4';
+                noResultsMsg.innerHTML = '<h5 class="text-muted">No listings found for this category</h5>';
+                listingsContainer.appendChild(noResultsMsg);
+            }
+        }
+
+        // Property type filter buttons
+        filters.forEach(filter => {
+            filter.addEventListener('click', function() {
+                filters.forEach(f => f.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.getAttribute('data-filter');
+                applyPropertyTypeFilter();
+            });
+        });
+
+        // Set "All" as active by default
+        document.querySelector('.filter[data-filter="all"]').classList.add('active');
     </script>

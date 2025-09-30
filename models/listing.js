@@ -19,6 +19,12 @@ const listingSchema = new Schema({
     },
     price: Number,
     location: String,
+    locationType: {
+        type: String,
+        enum: ['Hotel', 'Apartment', 'House', 'Villa', 'Resort', 'Hostel', 'Cabin', 'Other'],
+        required: true,
+        default: 'Other'
+    },
     country: String,
     reviews : [
         {
