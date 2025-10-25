@@ -62,7 +62,7 @@ module.exports.createListing = async(req,res,next)=> {
         // let {title,description,image,price,location,country} = req.body;
        // let listing = req.body.listing;
        // console.log(listing);
-       let url = req.file.path; //? working with cloud image link
+       let url =  req.file.path;//? working with cloud image link
        let filename = req.file.filename;
        const newListing = new Listing(req.body.listing);
        newListing.geometry = response.body.features[0].geometry; //? for storing the geometry coming from mapbox
